@@ -9,6 +9,25 @@
       name="description"
       content="Web site created using create-react-app"
     />
+    <style>
+      /* Critical background: in dev the app CSS arrives with the JS bundle, so without this the page is white
+         until then, and then fades to dark because of `transition` on html/body. Colors = --color-bkg-alt. */
+      html { background-color: rgb(255 255 255); }
+      html[data-theme="dark"] { background-color: rgb(26 26 26); color-scheme: dark; }
+      html[data-theme="dark"] body { background-color: rgb(26 26 26); }
+    </style>
+    <script>
+      // Apply the saved theme before the first paint (redux-persist rehydrates only after React starts),
+      // otherwise the page flashes white in dark mode on every full reload.
+      (function () {
+        var theme = "light";
+        try {
+          var persisted = JSON.parse(localStorage.getItem("persist:root") || "{}");
+          if (persisted.mode && JSON.parse(persisted.mode) === "dark") theme = "dark";
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
     <script
             src="https://widget.cloudinary.com/v2.0/global/all.js"
             type="text/javascript"

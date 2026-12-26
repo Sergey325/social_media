@@ -1,3 +1,4 @@
+import {useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {useNavigate} from "react-router-dom";
 import {RootState} from "../index";
@@ -20,10 +21,14 @@ const Friend = ({ friendId, name, subtitle, userPictureUrl}: Props) => {
     const navigate = useNavigate();
     const _id = useSelector((state: RootState) => state.currentUser?._id);
     const token = useSelector((state: RootState) => state.token);
-    const friends = useSelector((state: RootState) => state.currentUser?.friends) as User[];
-    const isFriend = friends.some(friend => friend._id === friendId);
+    const friends = useSelector((state: RootState) => state.currentUser?.friends) as User[] | undefined;
+    const isFriend = (friends ?? []).some(friend => friend._id === friendId);
+    const [isPending, setIsPending] = useState(false);
 
     const patchFriend = async () => {
+        // the endpoint toggles, so a second click while a request is in flight would undo the first one
+        if (isPending) return;
+        setIsPending(true);
         try {
             const response = await axios.patch(
                 `${process.env.REACT_APP_ENDPOINT}/users/${_id}/${friendId}`,
@@ -40,6 +45,8 @@ const Friend = ({ friendId, name, subtitle, userPictureUrl}: Props) => {
         } catch (error) {
             console.error("Error patching friend: ", error)
             toast.error("Error patching friend");
+        } finally {
+            setIsPending(false);
         }
     };
 

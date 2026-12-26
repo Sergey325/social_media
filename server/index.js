@@ -6,6 +6,7 @@ import dotenv from "dotenv"
 import helmet from "helmet"
 import http from "http";
 import { Server } from "socket.io";
+import dns from "dns";
 import authRoutes from "./routes/auth.js"
 import userRoutes from "./routes/users.js"
 import postRoutes from "./routes/posts.js"
@@ -17,6 +18,7 @@ import { users, posts, messages } from "./data/index.js";
 import Message from "./models/Message.js";
 
 // CONFIGURATION
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 dotenv.config()
 const app = express()
 app.use(express.json())

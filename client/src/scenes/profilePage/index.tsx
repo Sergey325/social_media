@@ -1,6 +1,6 @@
-import {useCallback, useEffect, useState} from "react";
+import {useEffect, useState} from "react";
 import {useParams} from "react-router-dom";
-import {useDispatch, useSelector} from "react-redux";
+import {useSelector} from "react-redux";
 import {RootState} from "../../index";
 import axios from "axios";
 import Navbar from "../navbar";
@@ -12,29 +12,36 @@ import toast from "react-hot-toast";
 import {ClipLoader} from "react-spinners";
 
 const ProfilePage = () => {
-    const dispatch = useDispatch()
     const [visitedUser, setVisitedUser] = useState<User | null>()
     const {userId} = useParams();
     const token = useSelector((state: RootState) => state.token);
+    // changes when the logged-in user adds/removes a friend -> refresh visited profile (friends counter)
+    const ownFriendsKey = useSelector((state: RootState) => (state.currentUser?.friends ?? []).map(f => f._id).join(","));
 
-    const getUser = useCallback(async () => {
-        try {
-            const response = await axios.get(`${process.env.REACT_APP_ENDPOINT}/users/${userId}`, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-            const data = response.data as User;
-            setVisitedUser(data)
-        } catch (error) {
-            toast.error(`Error fetching user: ${error}`)
-        }
-    }, [dispatch, token, userId]);
-        
+    // The visited profile is kept in local state only: redux holds just the logged-in user.
     useEffect(() => {
-        getUser();
-        return () => {
-            setVisitedUser(null)
+        let cancelled = false;
+
+        const getUser = async () => {
+            try {
+                const response = await axios.get(`${process.env.REACT_APP_ENDPOINT}/users/${userId}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!cancelled) setVisitedUser(response.data as User)
+            } catch (error) {
+                if (!cancelled) toast.error(`Error fetching user: ${error}`)
+            }
         };
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+        getUser();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [token, userId, ownFriendsKey]);
+
+    useEffect(() => {
+        setVisitedUser(null)
+    }, [userId]);
 
     if (!userId || !visitedUser) return null;
 

@@ -3,7 +3,7 @@ import {RootState} from "../../../index";
 import {Message, User} from "../../../../types";
 import UserImage from "../../../components/UserImage";
 import {formatDateTime, isLastMessage, isNextDayMessage} from "../../../utils/ChatLogic";
-import {memo, useEffect, useRef, useState} from "react";
+import {memo, useEffect, useLayoutEffect, useRef, useState} from "react";
 import {format} from "date-fns";
 
 type Props = {
@@ -18,11 +18,8 @@ const ChatMessages = memo(({ messages, loadMore }: Props) => {
     const [prevLength, setPrevLength] = useState(0)
     const upperRef = useRef<HTMLDivElement | null>(null);
 
-    const scrollToBottom = (fullScroll: boolean) => {
-        if (chatMessagesRef.current) {
-            chatMessagesRef.current.scrollTop = fullScroll ? chatMessagesRef.current.scrollHeight : 945;
-        }
-    };
+    const prevScrollHeightRef = useRef(0)
+    const prevLastMessageIdRef = useRef<string | undefined>(undefined)
 
     const handleIntersection = (entries: IntersectionObserverEntry[]) => {
         const [entry] = entries;
@@ -44,19 +41,30 @@ const ChatMessages = memo(({ messages, loadMore }: Props) => {
         };
     }, [loadMore]);
 
-    useEffect(() => {
-        if (prevLength + 1 === messages.length){
-            scrollToBottom(true)
+    // Runs before the browser paints, so there is no visible jump.
+    // - first load / new message at the bottom -> scroll to the bottom
+    // - older messages prepended at the top   -> keep the same message under the viewport
+    //   by shifting scrollTop by the height that was added above.
+    useLayoutEffect(() => {
+        const el = chatMessagesRef.current;
+        if (!el) return;
+
+        const lastMessageId = messages[messages.length - 1]?._id;
+        const bottomChanged = lastMessageId !== prevLastMessageIdRef.current;
+
+        if (bottomChanged) {
+            el.scrollTop = el.scrollHeight;
+        } else {
+            el.scrollTop += el.scrollHeight - prevScrollHeightRef.current;
         }
-        else{
-            scrollToBottom(false)
-        }
-        setPrevLength(messages.length)
-    }, [messages.length])
+
+        prevLastMessageIdRef.current = lastMessageId;
+        prevScrollHeightRef.current = el.scrollHeight;
+    }, [messages]);
 
     useEffect(() => {
-        scrollToBottom(true)
-    }, []);
+        setPrevLength(messages.length)
+    }, [messages.length])
 
     if (!chat) {
         return null

@@ -4,7 +4,6 @@ import {Chat, FriendType, Post, User} from "../../types";
 interface mainState {
     mode: string,
     currentUser: User | null
-    visitedUser: User | null
     token: string | null
     selectedChat: Chat | null
     posts: Post[]
@@ -13,7 +12,6 @@ interface mainState {
 const initialState: mainState = {
     mode: "light",
     currentUser: null,
-    visitedUser: null,
     token: null,
     selectedChat: null,
     posts: [],
@@ -34,10 +32,9 @@ export const authSlice = createSlice({
             state.currentUser = null;
             state.token = null;
         },
-        setFriends: (state, action: PayloadAction<{ friends: FriendType[], visited?: boolean }>) => {
-            if(action.payload.visited && state.visitedUser) {
-                state.visitedUser.friends = action.payload.friends
-            } else if(state.currentUser){
+        // Updates friends of the LOGGED-IN user only. Data of visited profiles must never be stored here.
+        setFriends: (state, action: PayloadAction<{ friends: FriendType[] }>) => {
+            if(state.currentUser){
                 state.currentUser.friends = action.payload.friends
             } else {
                 console.error("user friends non-existent")
@@ -53,9 +50,6 @@ export const authSlice = createSlice({
             })
             state.posts = updatedPosts
         },
-        setVisitedUser: (state, action: PayloadAction<{ user: User;}>) => {
-            state.visitedUser = action.payload.user;
-        },
         setSelectedChat: (state, action: PayloadAction<{ chat: Chat | null }>) => {
             state.selectedChat = action.payload.chat
         }
@@ -69,7 +63,6 @@ export const {
     setFriends,
     setPosts,
     setPost,
-    setVisitedUser,
     setSelectedChat,
 } = authSlice.actions;
 export default authSlice.reducer;

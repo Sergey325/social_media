@@ -10,7 +10,7 @@ export const getAllMessages = async (req, res) => {
         const messages = await Message.find({ chat: chatId })
             .populate("sender", "firstName lastName pictureUrl email")
             .populate("chat")
-            .sort({ createdAt: -1 })
+            .sort({ createdAt: -1, _id: -1 })
             .limit(page*limit);
         messages.map(message => message.createdAt.toISOString())
         res.status(200).json(messages)

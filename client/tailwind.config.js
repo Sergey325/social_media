@@ -29,5 +29,8 @@ module.exports = {
   plugins: [
     require("tailwindcss-text-fill"),
   ],
+  future: {
+    hoverOnlyWhenSupported: true
+  }
 }
 

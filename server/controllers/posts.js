@@ -31,7 +31,7 @@ export const createPost = async (req, res) => {
 export const getFeedPosts = async (req, res) => {
     try {
         const {page, limit} = req.query
-        const posts = await Post.find().lean().sort({ createdAt: -1 }).limit(limit*page)
+        const posts = await Post.find().lean().sort({ createdAt: -1, _id: -1 }).limit(limit*page)
         const safePosts = posts.map((post) => ({
             ...post,
             createdAt: post.createdAt.toISOString(),
@@ -46,7 +46,7 @@ export const getUserPosts = async (req, res) => {
     try {
         const {page, limit} = req.query
         const { userId } = req.params
-        const posts = await Post.find({userId: userId}).lean().sort({ createdAt: -1 }).limit(limit*page)
+        const posts = await Post.find({userId: userId}).lean().sort({ createdAt: -1, _id: -1 }).limit(limit*page)
         const safePosts = posts.map((post) => ({
             ...post,
             createdAt: post.createdAt.toISOString(),

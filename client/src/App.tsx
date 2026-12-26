@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useLayoutEffect} from 'react';
 import {BrowserRouter, Navigate, Routes, Route} from "react-router-dom";
 import HomePage from "scenes/homePage";
 import LoginPage from "scenes/loginPage";
@@ -13,7 +13,7 @@ function App() {
     const mode = useSelector((state: RootState) => state.mode)
     const isAuth = Boolean(useSelector((state: RootState) => state.token))
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (mode !== "light") {
             document.documentElement.setAttribute("data-theme", "dark");
         } else {

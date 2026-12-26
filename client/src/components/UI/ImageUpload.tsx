@@ -48,21 +48,21 @@ const ImageUpload = ({onChange, rounded = true}: Props) => {
         >
             {
                 uploadedImageUrl
-                    ?
-                    <div className="flex justify-center items-center w-[100px] h-[100px] rounded-full">
-                        <img
-                            src={uploadedImageUrl}
-                            className={`object-cover w-full h-full ${rounded && "rounded-full"}`}
-                            alt="uploadedImage"
-                        />
+                ?
+                <div className="flex justify-center items-center w-[100px] h-[100px] rounded-full">
+                    <img
+                        src={uploadedImageUrl}
+                        className={`object-cover w-full h-full ${rounded && "rounded-full"}`}
+                        alt="uploadedImage"
+                    />
+                </div>
+                :
+                <>
+                    <TbPhotoPlus size={40}/>
+                    <div className="text-base font-light">
+                        Click to upload your image
                     </div>
-                    :
-                    <>
-                        <TbPhotoPlus size={40}/>
-                        <div className="text-base font-light">
-                            Click to upload your image
-                        </div>
-                    </>
+                </>
             }
         </div>
     )
