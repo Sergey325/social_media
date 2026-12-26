@@ -96,6 +96,12 @@ mongoose.connect(process.env.MONGO_URL, {
 
     server.listen(PORT, () => console.log(`Server Port: ${PORT}`));
 
+    const keepDbAlive = () =>
+        User.findOne().select("_id").lean()
+            .catch((e) => console.error("keep-alive failed:", e.message));
+    keepDbAlive();
+    setInterval(keepDbAlive, 7 * 24 * 60 * 60 * 1000);
+
     /* ADD DATA ONE TIME */
     // User.insertMany(users);
     // Post.insertMany(posts);
